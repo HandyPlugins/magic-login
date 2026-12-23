@@ -81,6 +81,22 @@ class LoginManager {
 		// replace encoded placeholder
 		$atts['message'] = str_replace( '%7B%7BMAGIC_LINK%7D%7D', '{{MAGIC_LINK}}', $atts['message'] );
 
+		/**
+		 * Filter whether to remove the placeholders that could expose the login link
+		 *
+		 * Return false only for emails that don't contain any text submitted by visitors.
+		 *
+		 * @hook  magic_login_guard_mail_placeholders
+		 *
+		 * @param bool  $guard Whether to remove unsafe placeholders. Default true.
+		 * @param array $atts  wp_mail args
+		 *
+		 * @return bool
+		 */
+		if ( apply_filters( 'magic_login_guard_mail_placeholders', true, $atts ) ) {
+			$atts['message'] = MailPlaceholderGuard::filter( $atts['message'] );
+		}
+
 		if ( false === strpos( $atts['message'], '{{MAGIC_LINK}}' ) ) {
 			return $atts;
 		}
