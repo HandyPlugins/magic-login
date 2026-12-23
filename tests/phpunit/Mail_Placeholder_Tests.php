@@ -148,6 +148,13 @@ class Mail_Placeholder_Tests extends TestCase {
 		$this->assertSame( 'https://track.test/?to=' . self::LINK, $this->send( $message ) );
 	}
 
+	public function test_comment_text_loses_every_placeholder(): void {
+		$this->assertSame(
+			'Comment:   and  ',
+			MailPlaceholderGuard::remove_all( 'Comment: {{MAGIC_LINK}} and %7b%7bMAGIC_LINK%7d%7d' )
+		);
+	}
+
 	/**
 	 * @dataProvider nested_placeholders
 	 */

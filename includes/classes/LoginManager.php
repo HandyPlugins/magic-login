@@ -63,6 +63,9 @@ class LoginManager {
 		add_action( 'wp_ajax_nopriv_magic_login_ajax_request', [ self::class, 'ajax_request' ] );
 		add_filter( 'wp_mail', [ self::class, 'maybe_add_auto_login_link' ], 999 );
 		add_filter( 'wp_mail', [ self::class, 'replace_magic_link_in_wp_mail' ], 999 );
+		// Run first, so placeholders added to these emails by the site itself still work.
+		add_filter( 'comment_moderation_text', [ MailPlaceholderGuard::class, 'remove_all' ], 0 );
+		add_filter( 'comment_notification_text', [ MailPlaceholderGuard::class, 'remove_all' ], 0 );
 	}
 
 	/**
