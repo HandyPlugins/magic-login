@@ -4,7 +4,7 @@ Tags:              login, passwordless, passwordless-login, magic-login, magic-l
 Requires at least: 5.0
 Tested up to:      7.2
 Requires PHP:      7.4
-Stable tag:        2.8.2
+Stable tag:        2.8.3
 License:           GPLv2 or later
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
 Donate link:       https://handyplugins.co/donate/
@@ -128,6 +128,9 @@ Yes. Developers can use the `magic_login_honeypot_config` filter to adjust the m
 4. Login Block
 
 == Changelog ==
+
+= 2.8.3 (Dec 23, 2026) =
+* [Security] Fixed a security issue in email handling. Updating to this version is recommended. Props to [@kta1kri](https://github.com/kta1kri)
 
 = 2.8.2 (Nov 25, 2026) =
 * [Fixed] Missing translations in the SMS, spam protection, and tools settings. Props to [@miyanialkesh7](https://github.com/miyanialkesh7)
