@@ -131,7 +131,14 @@ class Mail_Placeholder_Tests extends TestCase {
 			[ '{{MAGIC_LINK}}' ],
 			[ '%7B%7BMAGIC_LINK%7D%7D' ],
 			[ '&#123;{MAGIC_LINK}}' ],
+			[ "{{MAGIC_LINK}}\xFF" ],
 		];
+	}
+
+	public function test_similar_field_name_does_not_affect_the_link(): void {
+		$_POST = [ 'magic_link' => '1' ];
+
+		$this->assertSame( 'Login: ' . self::LINK, $this->send( 'Login: {{MAGIC_LINK}}' ) );
 	}
 
 	public function test_editor_can_send_a_placeholder(): void {

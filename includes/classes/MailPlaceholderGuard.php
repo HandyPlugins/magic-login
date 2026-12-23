@@ -76,12 +76,12 @@ class MailPlaceholderGuard {
 				isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : '',
 				isset( $_SERVER['HTTP_REFERER'] ) ? $_SERVER['HTTP_REFERER'] : '',
 			],
-			JSON_PARTIAL_OUTPUT_ON_ERROR
+			JSON_PARTIAL_OUTPUT_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE
 		);
 		// phpcs:enable
 
 		// Match the bare name, so the way braces are encoded doesn't matter.
-		return preg_match( '/MAGIC_LINK/i', rawurldecode( (string) $input ) ) && ! current_user_can( 'edit_others_posts' );
+		return preg_match( '/MAGIC_LINK/', rawurldecode( (string) $input ) ) && ! current_user_can( 'edit_others_posts' );
 	}
 
 	/**
