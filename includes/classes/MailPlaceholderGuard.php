@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * An email can mix the site's own template with text typed by a visitor. This
  * class removes the placeholders that would put a login link inside another URL
- * (e.g. https://example.org/?p={{MAGIC_LINK}}).
+ * (e.g. https://example.org/?p={{MAGIC_LINK}}) or that a visitor submitted.
  */
 class MailPlaceholderGuard {
 
@@ -40,6 +40,10 @@ class MailPlaceholderGuard {
 			return $message;
 		}
 
+		if ( self::is_submitted_by_visitor() ) {
+			return self::remove_all( $message );
+		}
+
 		return self::remove_unsafe( $message );
 	}
 
@@ -55,6 +59,29 @@ class MailPlaceholderGuard {
 	 */
 	public static function remove_all( $text ) {
 		return (string) preg_replace( '/(?:\{\{|%7B%7B)MAGIC_LINK(?:\}\}|%7D%7D)/i', ' ', $text );
+	}
+
+	/**
+	 * Whether the current request carries a placeholder sent by someone who can't manage content
+	 *
+	 * @return bool
+	 */
+	private static function is_submitted_by_visitor() {
+		// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
+		$input = wp_json_encode(
+			[
+				$_GET,
+				$_POST,
+				json_decode( (string) file_get_contents( 'php://input' ), true ),
+				isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : '',
+				isset( $_SERVER['HTTP_REFERER'] ) ? $_SERVER['HTTP_REFERER'] : '',
+			],
+			JSON_PARTIAL_OUTPUT_ON_ERROR
+		);
+		// phpcs:enable
+
+		// Match the bare name, so the way braces are encoded doesn't matter.
+		return preg_match( '/MAGIC_LINK/i', rawurldecode( (string) $input ) ) && ! current_user_can( 'edit_others_posts' );
 	}
 
 	/**

@@ -12,8 +12,19 @@ class Mail_Placeholder_Tests extends TestCase {
 
 	protected $testFiles = [ 'classes/MailPlaceholderGuard.php', 'classes/LoginManager.php' ];
 
-	private function send( string $message ): string {
+	public function tearDown(): void {
+		$_POST = [];
+		parent::tearDown();
+	}
+
+	private function send( string $message, bool $can_edit = false ): string {
 		WP_Mock::userFunction( 'get_user_by', [ 'return' => (object) [ 'ID' => 1 ] ] );
+		WP_Mock::userFunction( 'current_user_can', [ 'return' => $can_edit ] );
+		WP_Mock::userFunction( 'wp_json_encode', [
+			'return' => function ( $data, $flags = 0 ) {
+				return json_encode( $data, $flags );
+			},
+		] );
 		WP_Mock::userFunction( 'MagicLogin\\Utils\\create_login_link', [ 'return' => self::LINK ] );
 
 		$result = LoginManager::replace_magic_link_in_wp_mail( [ 'to' => 'user@shop.test', 'message' => $message ] );
@@ -104,6 +115,29 @@ class Mail_Placeholder_Tests extends TestCase {
 			'Note: http://evil.test/?p=  Login: ' . self::LINK,
 			$this->send( 'Note: http://evil.test/?p={{MAGIC_LINK}} Login: {{MAGIC_LINK}}' )
 		);
+	}
+
+	/**
+	 * @dataProvider submitted_values
+	 */
+	public function test_placeholder_submitted_by_visitor_is_removed( string $value ): void {
+		$_POST = [ 'message' => $value ];
+
+		$this->assertSame( 'Message:  ', $this->send( 'Message: {{MAGIC_LINK}}' ) );
+	}
+
+	public static function submitted_values(): array {
+		return [
+			[ '{{MAGIC_LINK}}' ],
+			[ '%7B%7BMAGIC_LINK%7D%7D' ],
+			[ '&#123;{MAGIC_LINK}}' ],
+		];
+	}
+
+	public function test_editor_can_send_a_placeholder(): void {
+		$_POST = [ 'message' => '{{MAGIC_LINK}}' ];
+
+		$this->assertSame( 'Message: ' . self::LINK, $this->send( 'Message: {{MAGIC_LINK}}', true ) );
 	}
 
 	public function test_guard_can_be_disabled_for_an_email(): void {
