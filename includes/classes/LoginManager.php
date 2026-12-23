@@ -95,6 +95,7 @@ class LoginManager {
 		 * @param array $atts  wp_mail args
 		 *
 		 * @return bool
+		 * @since 2.8.3
 		 */
 		if ( apply_filters( 'magic_login_guard_mail_placeholders', true, $atts ) ) {
 			$atts['message'] = MailPlaceholderGuard::filter( $atts['message'] );
