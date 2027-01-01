@@ -27,7 +27,7 @@
     "@wordpress/server-side-render": "^7.2",
     "@wpmudev/shared-ui": "2.12.27",
     "10up-toolkit": "7.0.0",
-    "@wordpress/scripts": "^37.2"
+    "@wordpress/scripts": "^38.0"
   },
   "engines": {
     "node": ">=20.19.0"
